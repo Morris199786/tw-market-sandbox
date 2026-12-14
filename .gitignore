@@ -1,0 +1,13 @@
+inputs/
+research_market_cache/
+evidence/
+__pycache__/
+selection_cost_output/
+annual_reset.json
+*_audit.csv
+cycle_comparison.csv
+m7_historical_index.json
+fz14_research_signals.json
+annual_marketcap_pools.json
+heatmap_snapshot.json
+research/strength_foundation_manual_evidence.json

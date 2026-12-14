@@ -1,0 +1,40 @@
+name: Independent VC-P2 baseline
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/backtest.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      POOL_SIZE: A
+      POOL_MODE: union
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: Morris199786/tw-market-monitor
+          run-id: 48253016717
+          github-token: ${{ github.token }}
+          pattern: continuous-input-p*
+          path: inputs
+      - run: pip install -r requirements.txt
+      - run: python research/merge_inputs.py
+      - run: python research/configure_pool.py
+      - run: python research/annual_marketcap_fixed.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sandbox-baseline
+          path: |
+            annual_reset.json
+            cycle_comparison.csv
+            heatmap_snapshot.json
+            annual_marketcap_pools.json
