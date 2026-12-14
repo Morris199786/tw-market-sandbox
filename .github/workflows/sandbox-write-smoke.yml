@@ -1,0 +1,23 @@
+name: Sandbox write smoke test
+on:
+  push:
+    branches: [dev/v1.5]
+    paths: ['.github/workflows/sandbox-write-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify isolated runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "Morris199786/tw-market-sandbox"
+          test "$GITHUB_REF" = "refs/heads/dev/v1.5"
+          python3 --version
+          node --version
+          echo "SANDBOX_WRITE_SMOKE_OK"
