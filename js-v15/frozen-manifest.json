@@ -1,0 +1,91 @@
+{
+  "source_git_blobs": {
+    "prepare.py": "727fa9d756ca2a6471bdf72799604dc2473752ff",
+    "replay-v15.mjs": "5670de1efa5106c581719a4d3438c25c03f39f74",
+    "baseline/engine.mjs": "40a65d30701f35d60a2a0a0fc8dfbbedbe4e4542",
+    "baseline/costs.mjs": "a9b49125e2596523cb2dd91333d5460f68fb3157",
+    "baseline/engine.test.mjs": "a202a72be5b3eb8e6380c61372f1eb6a6f31c7b6",
+    "strategies/rules.mjs": "8f82e0a0829d0af443ce52d44bc14fbdf34e077c",
+    "strategies/example.json": "7deb80a52d8b4cbe50f21e8117bc72dc680c1523",
+    "metrics.mjs": "f5fdaefa909f4ef2e815ca1876b79bb5ebb2b30c",
+    "audit.py": "cb36ad40b9eb0817e19976bea9479aab8dba5687",
+    "regression.test.mjs": "018a38ed8b095f32eb7cedf893a97d0dac265aa9",
+    "results-promotion-0.json": "482cc0ca4cbe16eb0d40b870e9d082a6764234bb",
+    "results-promotion-1.json": "2338a58e4075bb8b002ecfd6a7f4c0032244d3b2"
+  },
+  "input_zip_sha256": {
+    "16254129560": "366f4de2f255aba3fdce924e13f217cc46f4aca4e10567a0b8586706f9a42e71",
+    "16255781803": "82070bbe7a13e319bcf080517f0f1c97929d5268c24881801a417d8aed8a0ffa",
+    "16258609086": "d4a778fd3523a26c3630bb55bda81bc6b3d2f49506e1b55cdace76691f1493f1",
+    "16259202534": "5837c0af3f53125cc2d705aad2522a52d9b924ee7a73cefcf3f9358c7433d5ea",
+    "16259975937": "c9228ba10f67726af51c8ecbb868b0612e90839419d85489ec81916538f48cb3",
+    "16260380003": "51864040f307647675e1dd35a5a770ca822a3f3705845dc549948df276c91c59"
+  },
+  "python_baseline": {
+    "run": 49207571586,
+    "artifact": 16714229855,
+    "sha256": "161a702ab6834f0babbef631fab33b19b7053ff65112b6c7ebccfcaed3696557"
+  },
+  "frozen_js_result_columns": [
+    "days",
+    "finalEquity",
+    "mdd",
+    "orders"
+  ],
+  "frozen_js_results": {
+    "2019": [
+      242,
+      13975309.623248218,
+      -0.2666497486206173,
+      183
+    ],
+    "2020": [
+      245,
+      7361722.008417121,
+      -0.2605695721757989,
+      205
+    ],
+    "2021": [
+      244,
+      11436283.741090957,
+      -0.38466942639263113,
+      184
+    ],
+    "2022": [
+      246,
+      4345176.402874661,
+      -0.27694691030490837,
+      228
+    ],
+    "2023": [
+      239,
+      15938689.322256168,
+      -0.17886664801739094,
+      157
+    ],
+    "2024": [
+      242,
+      10572846.155704105,
+      -0.3535819200898038,
+      183
+    ],
+    "2025": [
+      243,
+      31289334.70306219,
+      -0.276138895574232,
+      172
+    ],
+    "2026": [
+      221,
+      19420470.701208353,
+      -0.2727922913853975,
+      154
+    ],
+    "continuous": [
+      1922,
+      2385926722.1791368,
+      -0.427269983956991,
+      1467
+    ]
+  }
+}

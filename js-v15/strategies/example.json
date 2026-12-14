@@ -1,0 +1,1 @@
+{"initialCapital":6000000,"logic":"AND","rules":[{"field":"close_over_ma20","op":">","value":1},{"field":"ma20_over_ma60","op":">","value":1}]}

@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=n=>JSON.parse(fs.readFileSync(new URL(n,import.meta.url)));
+const before=read('results-promotion-0.json'),after=read('results-promotion-1.json');
+const order=(data,date,ticker)=>data.orders.filter(o=>o.side==='buy'&&o.date===date&&o.ticker===ticker).reduce((s,o)=>s+o.shares,0);
+test('reproduced V1.2 extra 3324 purchase; promotion removes it',()=>{assert.equal(order(before,'2019-06-14','3324'),10000);assert.equal(order(after,'2019-06-14','3324'),0)});
+test('3149 allocation restored to reference 177 lots',()=>{assert.equal(order(before,'2019-06-20','3149'),179000);assert.equal(order(after,'2019-06-20','3149'),177000)});
+test('June equity matches reference',()=>{assert.ok(Math.abs(after.curve.at(-1).equity-5615580.984479454)<.01)});
+test('all nine replays pass accounting identity and whole-lot buys',()=>{for(const p of ['continuous',...Array.from({length:8},(_,i)=>String(2019+i))]){const r=read('results-rank-'+p+'.json');assert.ok(r.curve.every(q=>Math.abs(q.equity-q.cash-q.marketValue-q.receivables+q.debt+q.interest)<.01));assert.ok(r.orders.filter(o=>o.side==='buy').every(o=>o.shares%1000===0));}});
