@@ -1,40 +1,51 @@
-name: Independent VC-P2 baseline
+name: Sandbox backtest
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/backtest.yml']
+    inputs:
+      pool:
+        description: Research stock pool
+        type: choice
+        options: [A, B, C, D]
+        default: A
 permissions:
   contents: read
-  actions: read
 jobs:
-  baseline:
+  research:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      POOL_SIZE: A
+      POOL_SIZE: ${{ inputs.pool }}
       POOL_MODE: union
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
-          repository: Morris199786/tw-market-monitor
-          run-id: 48253016717
-          github-token: ${{ github.token }}
-          pattern: continuous-input-p*
-          path: inputs
       - run: pip install -r requirements.txt
-      - run: python research/merge_inputs.py
+      - name: Download independent snapshot and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p snapshot inputs
+          gh release download historical-data-20261202 --repo "$GITHUB_REPOSITORY" --dir snapshot
+          (cd snapshot && sha256sum -c SHA256SUMS)
+          for f in snapshot/*.zip; do
+            d="inputs/$(basename "$f" .zip)"
+            mkdir -p "$d"
+            unzip -q "$f" -d "$d"
+          done
+      - run: python research/prepare_inputs.py
       - run: python research/configure_pool.py
+      - run: python -m py_compile research/annual_marketcap_fixed.py
       - run: python research/annual_marketcap_fixed.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sandbox-baseline
+          name: sandbox-results
           path: |
             annual_reset.json
             cycle_comparison.csv
+            preopen_orders.csv
+            lot_allocation_audit.csv
             heatmap_snapshot.json
             annual_marketcap_pools.json

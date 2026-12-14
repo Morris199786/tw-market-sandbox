@@ -1,0 +1,41 @@
+name: Import historical snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-history.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          repository: Morris199786/tw-market-monitor
+          pattern: continuous-input-p*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - name: Package only research data
+        run: |
+          mkdir -p snapshot
+          python - <<'PY'
+          import pathlib,zipfile,json
+          for period in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026'):
+              root=pathlib.Path('inputs/continuous-input-'+period)
+              names=['m7_historical_index.json','fz14_research_signals.json','manual.json','evidence/event_evidence.json','evidence/missing_recheck.json']
+              files=[root/n for n in names]+sorted((root/'research_market_cache').glob('*.json'))
+              assert len(files)>900 and all(p.is_file() for p in files)
+              with zipfile.ZipFile('snapshot/continuous-input-'+period+'.zip','w',zipfile.ZIP_DEFLATED) as z:
+                  for p in files:z.write(p,p.relative_to(root))
+          PY
+          cd snapshot
+          sha256sum *.zip > SHA256SUMS
+      - name: Publish independent data snapshot in sandbox only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REPOSITORY" = Morris199786/tw-market-sandbox
+          gh release create historical-data-20261202 snapshot/* --repo "$GITHUB_REPOSITORY" --title "Historical research data through 2026-12-02" --notes "Public historical research snapshot; SHA256SUMS included."

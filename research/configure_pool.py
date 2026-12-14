@@ -22,3 +22,4 @@ s=s.replace('assert len(results)==44,len(results)','assert len(results)==11,len(
 s=s.replace('for c in (2000000,6000000,20000000)]+[("C6",6000000,"F_BASE@H2.5")]','for c in (6000000,)]')
 p.write_text(s)
 pathlib.Path('heatmap_snapshot.json').write_text(json.dumps({'tickers':heat,'variant':variant,'liquidity':50000000}))
+

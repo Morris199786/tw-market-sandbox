@@ -26,3 +26,4 @@ gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json
 assert not gaps,gaps[:30]
 assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
 print('MERGED',len(days),len(sig),len(events),len(manual))
+

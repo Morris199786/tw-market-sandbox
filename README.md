@@ -1,22 +1,16 @@
-# VC-P2 獨立研究 Sandbox
+# VC-P2 independent research sandbox
 
-本庫只用於研究、歷史回測，不含正式網站部署、推播、個人帳戶或憑證。所有修改留在本庫，禁止修改正式來源庫。
+此 Repo 為獨立的公開研究環境；不會部署網站、不連接 Cloudflare、LINE、Telegram、正式帳戶或券商。
 
-## 內容
-- personal/engine.mjs + costs.mjs：正式交易決策與成本參考（獨立快照）。
-- scripts/update_stock_trend.py、vcp2_d500_pool.py、assets/fz14-core.js：正式選股與大盤模型原始碼參考；網站資料抓取依賴未移植，不直接執行。
-- research/annual_marketcap_fixed.py + scripts/rebuild_ai_m7.py：歷史研究引擎，沿用 D500+熱力圖 A 版；configure_pool.py 套用原回測設定，會修改工作目錄中的研究引擎，勿在已修改的工作目錄重複執行。
-- vcp2-strategy-guide.html：正式策略說明快照。
-- 2019–2026 歷史輸入：原始公開 GitHub Actions run 48253016717 四份 continuous-input-p*；包含 2018-11 暖機，截止 2026-12-02。原始檔案並未直接寫入 Git，下載有效期限 2027-03-09。
+## 原始參考與歷史研究
+- `model/`：正式主分支選股參考、交易引擎、費率、FZ14、D500設定；供閱讀與比較，不是獨立線上服務。
+- `research/`、`scripts/`：既有歷史 VC-P2/N7 研究引擎及 D500＋熱力圖回測設定，來源研究分支 research/vcp2-four-pools-20261210。歷史版本與正式版逐日結果是否完全相同，尚需驗證，不宣稱 V1.4 套件逐位元一致。
+- 基準：2019–2026-12-02，暖機自2018-11-01；600萬元、整張、2.8折、融資利率6.25%。歷史回測採既有公司行動與成交假設。
+- 資料來源：四個 continuous-input-p* GitHub Actions artifacts，原 run 48253016717。獨立資料快照成功發布後，後續回測僅從本 Repo release 下載。原始資料具限制，包括權息調整及歷史熱力圖成分可能造成的偏差。
+- `Actions → Sandbox backtest → Run workflow`：選擇 A（原研究 D500＋熱力圖）、B、C、D。結果輸出為 Actions artifacts。
+- 本地：將四個資料包解壓至 `inputs/continuous-input-p2019_2020` 等四個目錄；安裝 requirements，執行 `python research/prepare_inputs.py`、`POOL_SIZE=A POOL_MODE=union python research/configure_pool.py`、`python research/annual_marketcap_fixed.py`。configure_pool 會修改研究腳本，重跑前請恢復乾淨版本。
+- 建議在 dev/v1.5 開發分支調整，不修改 baseline。
+- 不含正式網站、個人交易、憑證、推播、正式部署。此公開 Repo 的內容任何人可讀。
 
-## 回測
-Actions → Independent VC-P2 baseline → Run workflow。工作流程只下載歷史輸入並回測，權限只讀，無正式部署。跨庫下載若遭權限拒絕，請由有權限的人下載四份原始 ZIP，解壓到 inputs/continuous-input-p2019_2020 等四個同名目錄，再於本庫根目錄執行：
-```
-pip install -r requirements.txt
-python research/merge_inputs.py
-POOL_SIZE=A POOL_MODE=union python research/configure_pool.py
-python research/annual_marketcap_fixed.py
-```
-原始下載：https://github.com/Morris199786/tw-market-monitor/actions/runs/48253016717
-
-基準：600萬、融資6.25%、元大2.8折、歷史 D500+固定熱力圖。歷史研究引擎並不等同已證明與最新正式引擎逐日完全一致；需驗證回測及交易結果後才能確認。請在 dev/v1.5 分支研究，不修改 main 基準。公開庫請勿存放任何秘密或個人資料。
+## 資料快照
+初始化工作流程僅嘗試讀取來源公開 artifacts；若 GitHub 跨 Repo token 權限不允許，需由有權限的使用者下載四份 ZIP，再上傳至本 Repo 的 `historical-data-20261202` release（檔名 continuous-input-p2019_2020.zip 等）。不要提供正式網站 token。資料快照建立前，回測無法獨立執行。
