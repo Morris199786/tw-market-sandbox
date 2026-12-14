@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev/v1.5]
-    paths: ['experiments/v15/**']
+    paths: ['experiments/v15/**', '.github/workflows/v15-final-replay.yml']
 permissions:
   contents: read
 jobs:
@@ -48,12 +48,21 @@ jobs:
           python - <<'PY'
           import json,pathlib
           rows=[]
+          config=json.loads(pathlib.Path('../experiments/v15/rules.json').read_text())
+          empty=not config.get('rules',[])
           for period in ['continuous']+[str(y) for y in range(2019,2027)]:
-           a=json.loads(pathlib.Path('results-rank-'+period+'.json').read_text())['result']
-           b=json.loads(pathlib.Path('results-experiment-'+period+'.json').read_text())['result']
+           raw_a=pathlib.Path('results-rank-'+period+'.json').read_bytes()
+           raw_b=pathlib.Path('results-experiment-'+period+'.json').read_bytes()
+           a=json.loads(raw_a)['result'];b=json.loads(raw_b)['result']
+           if empty:assert raw_a==raw_b,('empty rules divergence',period)
            rows.append(dict(period=period,baseline=a,experiment=b,delta_equity=b['finalEquity']-a['finalEquity']))
           pathlib.Path('experiment-comparison.json').write_text(json.dumps(rows,indent=2))
+          print('EMPTY_RULES_NINE_FULL_RESULT_FILES_IDENTICAL' if empty else 'EXPERIMENT_COMPLETE')
           PY
+      - name: Package permanent source and data snapshot
+        run: |
+          git archive --format=zip --prefix=VC-P2-V1.5-Final/ -o VC-P2-V1.5-Final.zip HEAD
+          sha256sum VC-P2-V1.5-Final.zip > VC-P2-V1.5-Final.zip.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,3 +73,6 @@ jobs:
             work-replay/dual-engine-*.csv
             work-replay/*summary.json
             work-replay/experiment-comparison.json
+            final-v15/acceptance-report.json
+            VC-P2-V1.5-Final.zip
+            VC-P2-V1.5-Final.zip.sha256
