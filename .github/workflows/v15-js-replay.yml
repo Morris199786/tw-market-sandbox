@@ -10,7 +10,7 @@ permissions:
 jobs:
   replay:
     if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       OPENBLAS_NUM_THREADS: '1'
