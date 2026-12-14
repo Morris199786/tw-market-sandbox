@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev/v1.5]
-    paths: ['experiments/v15/**', '.github/workflows/v15-final-replay.yml']
+    paths: ['experiments/v15/**']
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13.5'
-      - run: python final-v15/verify.py
+      - name: Require permanent archive before replay
+        run: |
+          test -f final-v15/acceptance-report.json
+          python final-v15/verify.py
       - run: pip install numpy==2.3.5 scipy==1.17.0 orjson==3.11.9
       - name: Create separate working copy and regenerate signals from committed archives
         run: |
