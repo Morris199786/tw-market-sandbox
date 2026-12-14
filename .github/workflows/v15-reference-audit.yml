@@ -106,8 +106,12 @@ jobs:
           patch('assert len(results)==44,len(results)','assert len(results)==9,len(results)')
           patch('for c in (2000000,6000000,20000000)]+[("C6",6000000,"F_BASE@H2.5")]','for c in (6000000,)]')
           patch('+[("continuous",0),("early",0),("late",0)]:','+[("continuous",0)]:')
-          anchor='       m["monthly"]=monthly'
-          audit="       focus={\"2022-01-03\":[\"2417\",\"6120\",\"1560\",\"3583\"],\"2020-06-23\":[\"6414\",\"6590\"],\"2021-01-04\":[\"6640\"],\"2022-08-26\":[\"4770\",\"3163\",\"4916\"],\"2023-01-30\":[\"6788\",\"6590\"]}\n       records=[]\n       for target,tickers in focus.items():\n        if target not in ds:continue\n        ii=dates.get_loc(target);sig=ii-1\n        details={}\n        for ticker in tickers:\n         if ticker not in ki:continue\n         k=ki[ticker]\n         details[ticker]=dict(in_pool=bool(pool.iloc[sig,k]),valid=bool(valid[sig,k]),near=float(ng[sig,k]),relative15=bool(relmom[15][sig,k]),j1_rank=int(base_ranks[sig,k]),gate_blocked=bool(gate_masks[\"VC_PERSIST_top10days10_2\"][sig,k]),buyable=bool(buyok[ii,k]),sellable=bool(sellok[ii,k]))\n        records.append(dict(date=target,signal=str(dates[sig]),risk_score=signals[dates[sig]][\"score\"],stocks=details))\n       pathlib.Path(\"audit/trace-\"+run_period+\"-\"+str(year)+\".json\").write_text(json.dumps(dict(snapshots=snap,journal=journal,decisions=decisions,focus=records),default=lambda x:x.item() if hasattr(x,\"item\") else str(x)))"
+          matches=[line for line in s.splitlines() if line.strip()=='m["monthly"]=monthly']
+          assert len(matches)==1,matches
+          anchor=matches[0]
+          indent=anchor[:len(anchor)-len(anchor.lstrip())]
+          audit="focus={\"2022-01-03\":[\"2417\",\"6120\",\"1560\",\"3583\"],\"2020-06-23\":[\"6414\",\"6590\"],\"2021-01-04\":[\"6640\"],\"2022-08-26\":[\"4770\",\"3163\",\"4916\"],\"2023-01-30\":[\"6788\",\"6590\"]}\nrecords=[]\nfor target,tickers in focus.items():\n if target not in ds:continue\n ii=dates.get_loc(target);sig=ii-1\n details={}\n for ticker in tickers:\n  if ticker not in ki:continue\n  k=ki[ticker]\n  details[ticker]=dict(in_pool=bool(pool.iloc[sig,k]),valid=bool(valid[sig,k]),near=float(ng[sig,k]),relative15=bool(relmom[15][sig,k]),j1_rank=int(base_ranks[sig,k]),gate_blocked=bool(gate_masks[\"VC_PERSIST_top10days10_2\"][sig,k]),buyable=bool(buyok[ii,k]),sellable=bool(sellok[ii,k]))\n records.append(dict(date=target,signal=str(dates[sig]),risk_score=signals[dates[sig]][\"score\"],stocks=details))\npathlib.Path(\"audit/trace-\"+run_period+\"-\"+str(year)+\".json\").write_text(json.dumps(dict(snapshots=snap,journal=journal,decisions=decisions,focus=records),default=lambda x:x.item() if hasattr(x,\"item\") else str(x)))"
+          audit='\n'.join(indent+line for line in audit.splitlines())
           patch(anchor,anchor+'\n'+audit)
           compile(s,str(p),'exec');p.write_text(s)
           print('FROZEN_POOL_COMPARISON',report)
