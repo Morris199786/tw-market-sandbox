@@ -1,0 +1,47 @@
+name: V1.5 Final permanent branch archive
+on:
+  push:
+    branches: [dev/v1.5]
+    paths: ['.github/workflows/v15-final-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-24.04
+    concurrency: v15-final-archive
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev/v1.5
+          persist-credentials: true
+      - name: Fetch and verify frozen public research archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,pathlib,subprocess,hashlib
+          p=pathlib.Path('final-v15')
+          m=json.loads((p/'manifest.json').read_text())
+          for name,v in m['archive'].items():
+           target=p/name;target.parent.mkdir(parents=True,exist_ok=True)
+           if not target.exists():
+            with target.open('wb') as f:subprocess.run(['gh','api',f"repos/{v['repo']}/actions/artifacts/{v['id']}/zip"],stdout=f,check=True)
+           assert hashlib.file_digest(target.open('rb'),'sha256').hexdigest()==v['sha256'],name
+           print('ARCHIVE_OK',name,v['sha256'])
+          PY
+          python final-v15/verify.py
+      - name: Commit exact archives to only the authorized branch
+        run: |
+          test "$GITHUB_REPOSITORY" = Morris199786/tw-market-sandbox
+          test "$GITHUB_REF" = refs/heads/dev/v1.5
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- final-v15/inputs final-v15/results final-v15/acceptance-report.json
+          if git diff --cached --quiet; then echo 'Archive already exists'; exit 0; fi
+          git diff --cached --stat
+          git commit -m 'Freeze V1.5 Final exact research input and result archives'
+          git push origin HEAD:refs/heads/dev/v1.5
+          git rev-parse HEAD

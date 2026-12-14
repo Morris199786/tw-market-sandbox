@@ -1,0 +1,127 @@
+{
+  "research_only": true,
+  "accepted_source_commit": "65f6898b12ba4713150c2b851143d275fff4ffa7",
+  "versions": {
+    "round1": "9c72fb9f9c1e51071fb1be8bca9e6ac81c7a980e",
+    "round1-ci": "059215e4999ff5f9b346b82480ba8e3ec5b2229e",
+    "A": "c47f491a4eba2954ce92aecc547d9cebe4d12a10",
+    "B": "e0840245fa041b716bf6dd3c1f96f7a2dc9ab24c",
+    "C": "9f2282cf4ee64a3cb6d2c0296ca0827cb7e2aa3a",
+    "D": "5cdd30109c64d26ffabcb75445969f0798265f8e",
+    "E": "c39853ac201de86c23e97ae09d3865a4bba949f1",
+    "F": "65f6898b12ba4713150c2b851143d275fff4ffa7",
+    "python": "6ddc94b322568180e42d9dd4b90d25592b53e33e"
+  },
+  "accepted_runs": {
+    "python": 49207571586,
+    "E": 49220487746,
+    "F": 49220642229
+  },
+  "archive": {
+    "inputs/github-actions-artifact-16254129560.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16254129560,
+      "sha256": "366f4de2f255aba3fdce924e13f217cc46f4aca4e10567a0b8586706f9a42e71"
+    },
+    "inputs/github-actions-artifact-16255781803.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16255781803,
+      "sha256": "82070bbe7a13e319bcf080517f0f1c97929d5268c24881801a417d8aed8a0ffa"
+    },
+    "inputs/github-actions-artifact-16258609086.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16258609086,
+      "sha256": "d4a778fd3523a26c3630bb55bda81bc6b3d2f49506e1b55cdace76691f1493f1"
+    },
+    "inputs/github-actions-artifact-16259202534.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16259202534,
+      "sha256": "5837c0af3f53125cc2d705aad2522a52d9b924ee7a73cefcf3f9358c7433d5ea"
+    },
+    "inputs/github-actions-artifact-16259975937.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16259975937,
+      "sha256": "c9228ba10f67726af51c8ecbb868b0612e90839419d85489ec81916538f48cb3"
+    },
+    "inputs/github-actions-artifact-16260380003.zip": {
+      "repo": "Morris199786/tw-market-monitor",
+      "id": 16260380003,
+      "sha256": "51864040f307647675e1dd35a5a770ca822a3f3705845dc549948df276c91c59"
+    },
+    "results/github-actions-artifact-16717960371.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16717960371,
+      "sha256": "fee6806afdac5fc3b9e9165d30730c5acaa4589a97dedb3f8d1da51b6d25458b"
+    },
+    "results/github-actions-artifact-16718700724.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16718700724,
+      "sha256": "42eff1f16681bdf2dc361d7476307f609529c9a83a9675746ff6acfa19d4106e"
+    },
+    "results/github-actions-artifact-16718769871.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16718769871,
+      "sha256": "08771b199e50617542b48c6b1a332581bb180e8678b7afb2351655e2fca4c689"
+    },
+    "results/github-actions-artifact-16719284033.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16719284033,
+      "sha256": "03ed5441ded98215c0c5d06b1c3d2cac28a13181b31b768d6013a4a0e4743f54"
+    },
+    "results/github-actions-artifact-16720495901.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16720495901,
+      "sha256": "24f1d76d745f59aa7b2df8f1ddf6b4ef1736c1348ad429af1f8f71a38c6d5940"
+    },
+    "results/github-actions-artifact-16720971771.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16720971771,
+      "sha256": "50edd499e1266d04afe35f78683f9b7c9f1b513e5fb34557bd06f2abfbbbfc5c"
+    },
+    "results/github-actions-artifact-16721270807.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16721270807,
+      "sha256": "df885657208cddb196a9c95ca774ec12657575b333a688d5f702dbf90e829461"
+    },
+    "results/github-actions-artifact-16714229855.zip": {
+      "repo": "Morris199786/tw-market-sandbox",
+      "id": 16714229855,
+      "sha256": "161a702ab6834f0babbef631fab33b19b7053ff65112b6c7ebccfcaed3696557"
+    }
+  },
+  "source_git_blobs": {
+    "prepare.py": "79ea5c0f21dff95813ea814173ad4d6a3b302b28",
+    "replay-v15.mjs": "4d6f95b075c4d6148287b4426b0d98ef0836a9dd",
+    "baseline/engine.mjs": "cab8ad79558b2b98cedcf73ed0c0665ae2d82e69",
+    "baseline/costs.mjs": "a9b49125e2596523cb2dd91333d5460f68fb3157",
+    "baseline/engine.test.mjs": "a202a72be5b3eb8e6380c61372f1eb6a6f31c7b6",
+    "strategies/rules.mjs": "8f82e0a0829d0af443ce52d44bc14fbdf34e077c",
+    "strategies/example.json": "7deb80a52d8b4cbe50f21e8117bc72dc680c1523",
+    "metrics.mjs": "f5fdaefa909f4ef2e815ca1876b79bb5ebb2b30c",
+    "audit.py": "cb36ad40b9eb0817e19976bea9479aab8dba5687",
+    "regression.test.mjs": "018a38ed8b095f32eb7cedf893a97d0dac265aa9",
+    "results-promotion-0.json": "482cc0ca4cbe16eb0d40b870e9d082a6764234bb",
+    "results-promotion-1.json": "2338a58e4075bb8b002ecfd6a7f4c0032244d3b2",
+    "dual_engine_compare.py": "685fe5a18a77834089b34168a9492e0aacbe154c",
+    "frozen-manifest.json": "881bed8b66f0b6fd332455df4deca3c8d2756e4e",
+    "python/research/annual_marketcap_fixed.py": "f3992687f7f8c9366a0ae07a25eb601dd0962926",
+    "python/scripts/rebuild_ai_m7.py": "f37ac8b6dd08845aed046f253e29b9c8ead836aa",
+    "python/research/prepare_inputs.py": "5d7e49ae46e6f9f98b753ca9bc5cf1cae50238c8",
+    "python/requirements.txt": "f6fc6e3788496fafeb3f9af7a482e564fef82460",
+    "python/.github/workflows/v15-reference-audit.yml": "173cbd375b0420cc98ae4fae4c17fd917263b9ef"
+  },
+  "environment": {
+    "ubuntu": "24.04",
+    "node": "22.16.0",
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "orjson": "3.11.9"
+  },
+  "tolerances": {
+    "account_currency": 0.01,
+    "trade_currency": 0.01,
+    "shares": 0.000001,
+    "mdd_fraction": 1e-10
+  }
+}

@@ -1,0 +1,63 @@
+name: V1.5 Final offline-data research replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/v1.5]
+    paths: ['experiments/v15/**', '.github/workflows/v15-final-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-24.04
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      EXACT_CASH: '1'
+      RANK_NORMALIZED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python final-v15/verify.py
+      - run: pip install numpy==2.3.5 scipy==1.17.0 orjson==3.11.9
+      - name: Create separate working copy and regenerate signals from committed archives
+        run: |
+          cp -a final-v15/js work-replay
+          cp final-v15/results/github-actions-artifact-16714229855.zip work-replay/python-baseline.zip
+          python work-replay/prepare.py final-v15/inputs
+      - name: Run frozen baseline and independent experiment
+        run: |
+          for period in continuous 2019 2020 2021 2022 2023 2024 2025 2026; do
+            node work-replay/replay-v15.mjs "$period" > "work-replay/run-$period.log" 2>&1
+          done
+          cd work-replay
+          node --test baseline/engine.test.mjs regression.test.mjs
+          python dual_engine_compare.py
+          for period in continuous 2019 2020 2021 2022 2023 2024 2025 2026; do
+            RULES=../experiments/v15/rules.json RUN_LABEL="experiment-$period" node replay-v15.mjs "$period" > "experiment-$period.log" 2>&1
+          done
+          python - <<'PY'
+          import json,pathlib
+          rows=[]
+          for period in ['continuous']+[str(y) for y in range(2019,2027)]:
+           a=json.loads(pathlib.Path('results-rank-'+period+'.json').read_text())['result']
+           b=json.loads(pathlib.Path('results-experiment-'+period+'.json').read_text())['result']
+           rows.append(dict(period=period,baseline=a,experiment=b,delta_equity=b['finalEquity']-a['finalEquity']))
+          pathlib.Path('experiment-comparison.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v15-final-research-replay
+          path: |
+            work-replay/results-*.json
+            work-replay/*.log
+            work-replay/dual-engine-*.csv
+            work-replay/*summary.json
+            work-replay/experiment-comparison.json

@@ -1,0 +1,154 @@
+name: V1.5 frozen D500 reference audit
+on:
+  push:
+    branches: [dev/v1.5]
+    paths: ['.github/workflows/v15-reference-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      POOL_MODE: union
+      POOL_SIZE: D500
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify frozen research sources
+        run: |
+          test "$(git hash-object research/annual_marketcap_fixed.py)" = f3992687f7f8c9366a0ae07a25eb601dd0962926
+          test "$(git hash-object scripts/rebuild_ai_m7.py)" = f37ac8b6dd08845aed046f253e29b9c8ead836aa
+      - name: Download and verify independent historical snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p snapshot inputs audit
+          gh release download historical-data-20261202 --repo "$GITHUB_REPOSITORY" --dir snapshot
+          (cd snapshot && sha256sum -c SHA256SUMS)
+          python - <<'PY'
+          import hashlib,zipfile,pathlib,json
+          expected={
+            'p2019_2020':('4489eb0a1db04f175527726956810772996c35200f7b423269d2b90b91ae1d45',1067),
+            'p2021_2022':('b3b580b1dda70e2b1cc5bcf2fbff58866a182e60be6d66d5f315791993a4e595',1075),
+            'p2023_2024':('7b14f9c0e92c2bfe729ab0758b65a941cd015f72ac5ac70e21c3559ad59c9ec8',1057),
+            'p2025_2026':('9bf03eeeec0caf81b8151736adee11d528604d115d5828569a555869d98f9741',1021)}
+          report={}
+          for period,(digest,count) in expected.items():
+            p=pathlib.Path('snapshot/continuous-input-'+period+'.zip')
+            with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              names=sorted(n for n in z.namelist() if not n.endswith('/'))
+              h=hashlib.sha256()
+              for n in names:h.update(n.encode()+b'\0'+hashlib.sha256(z.read(n)).digest())
+              report[period]={'files':len(names),'content_sha256':h.hexdigest(),'matches_v14':h.hexdigest()==digest and len(names)==count}
+              assert report[period]['matches_v14'],report
+              z.extractall('inputs/continuous-input-'+period)
+          pathlib.Path('audit/input-content-verification.json').write_text(json.dumps(report,indent=2))
+          print(report)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          repository: Morris199786/tw-market-monitor
+          run-id: 48242778462
+          name: corrected-membership-D500
+          path: reference/membership
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          repository: Morris199786/tw-market-monitor
+          run-id: 48242778462
+          name: corrected-results-D500
+          path: reference/results
+          github-token: ${{ github.token }}
+      - run: pip install -r requirements.txt
+      - run: python research/prepare_inputs.py
+      - name: Configure exact frozen historical D500 and instrument audit only
+        run: |
+          python - <<'PY'
+          import pathlib,json,hashlib,re,ast
+          for rel,digest in {
+            'membership/annual_marketcap_pools.json':'a23552d1019530d473c3b05a36bcb02fd116bf599167eae053a8cc91ee754ad1',
+            'membership/heatmap_snapshot.json':'c80c14d9b9dac6501879b760ba325fc4f00e977fe0d920494e9fe74611860974',
+            'results/annual_reset.json':'57c6d4da648f64e844c20e3609022a30a483c784f275ff8c31b129df0ee42483',
+            'results/preopen_orders.csv':'14b7cf491f1588a0883a46de4b2e368d0d04efb28a4d9ec1314d08ccce4476d2'
+          }.items():
+            assert hashlib.sha256((pathlib.Path('reference')/rel).read_bytes()).hexdigest()==digest,rel
+          p=pathlib.Path('research/annual_marketcap_fixed.py');s=p.read_text()
+          pools=json.loads(pathlib.Path('reference/membership/annual_marketcap_pools.json').read_text())
+          heat=json.loads(pathlib.Path('reference/membership/heatmap_snapshot.json').read_text())['tickers']
+          assert len(heat)==317
+          current=json.loads(pathlib.Path('research/four_pool_d500.json').read_text())['years']
+          current_heat=ast.literal_eval(re.search(r'^heat=(\[.*\])$',pathlib.Path('research/configure_pool.py').read_text(),re.M)[1])
+          report={}
+          for y,x in pools.items():
+            a=set(x['tickers']);b=set(current[y]['market_caps'])|set(current_heat)
+            report[y]={'frozen_count':len(a),'current_A_count':len(b),'only_frozen':sorted(a-b),'only_current_A':sorted(b-a)}
+          pathlib.Path('audit/pool-differences.json').write_text(json.dumps(report,indent=2))
+          pathlib.Path('annual_marketcap_pools.json').write_text(json.dumps(pools))
+          s,n=re.subn(r'^heat_ids=set\(.*\)$','heat_ids=set('+repr(heat)+')',s,flags=re.M);assert n==1
+          def patch(a,b):
+            global s
+            assert s.count(a)==1,a
+            s=s.replace(a,b)
+          patch('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
+          patch(' yr=str(dates[min(i+1,len(dates)-1)])[:4]',' yr=str(dates[min(i+1,len(dates)-1)])[:4]\n if yr<"2019":yr="2019"')
+          patch('for model in ("M7","Cash A"):','for model in ("M7",):')
+          patch('for capital in (2000000,6000000,20000000):','for capital in (6000000,):')
+          patch('assert len(results)==44,len(results)','assert len(results)==9,len(results)')
+          patch('for c in (2000000,6000000,20000000)]+[("C6",6000000,"F_BASE@H2.5")]','for c in (6000000,)]')
+          patch('+[("continuous",0),("early",0),("late",0)]:','+[("continuous",0)]:')
+          matches=[line for line in s.splitlines() if line.strip()=='m["monthly"]=monthly']
+          assert len(matches)==1,matches
+          anchor=matches[0]
+          indent=anchor[:len(anchor)-len(anchor.lstrip())]
+          audit="focus={\"2022-01-03\":[\"2417\",\"6120\",\"1560\",\"3583\"],\"2020-06-23\":[\"6414\",\"6590\"],\"2021-01-04\":[\"6640\"],\"2022-08-26\":[\"4770\",\"3163\",\"4916\"],\"2023-01-30\":[\"6788\",\"6590\"]}\nrecords=[]\nfor target,tickers in focus.items():\n if target not in ds:continue\n ii=dates.get_loc(target);sig=ii-1\n details={}\n for ticker in tickers:\n  if ticker not in ki:continue\n  k=ki[ticker]\n  details[ticker]=dict(in_pool=bool(pool.iloc[sig,k]),valid=bool(valid[sig,k]),near=float(ng[sig,k]),relative15=bool(relmom[15][sig,k]),j1_rank=int(base_ranks[sig,k]),gate_blocked=bool(gate_masks[\"VC_PERSIST_top10days10_2\"][sig,k]),buyable=bool(buyok[ii,k]),sellable=bool(sellok[ii,k]))\n records.append(dict(date=target,signal=str(dates[sig]),risk_score=signals[dates[sig]][\"score\"],stocks=details))\npathlib.Path(\"audit/trace-\"+run_period+\"-\"+str(year)+\".json\").write_text(json.dumps(dict(snapshots=snap,journal=journal,decisions=decisions,focus=records),default=lambda x:x.item() if hasattr(x,\"item\") else str(x)))"
+          audit='\n'.join(indent+line for line in audit.splitlines())
+          patch(anchor,anchor+'\n'+audit)
+          compile(s,str(p),'exec');p.write_text(s)
+          print('FROZEN_POOL_COMPARISON',report)
+          PY
+      - name: Run nine original Python reference replays
+        run: python research/annual_marketcap_fixed.py
+      - name: Compare reproduced original against archived original
+        run: |
+          python - <<'PY'
+          import pathlib,json,csv,collections
+          ref=json.loads(pathlib.Path('reference/results/annual_reset.json').read_text())
+          got=json.loads(pathlib.Path('annual_reset.json').read_text())
+          def buys(p):
+            result=collections.defaultdict(lambda:[0,0.])
+            with open(p) as f:
+              for r in csv.DictReader(f):
+                if r['capital']!='6000000' or r['period'] not in ('annual','continuous'):continue
+                q=int(float(r['executed']))
+                if q:
+                  key=(r['period'],r['date'],r['ticker'])
+                  result[key][0]+=q;result[key][1]+=q*float(r['price'])
+            return result
+          a=buys('reference/results/preopen_orders.csv');b=buys('preopen_orders.csv')
+          diff=[dict(period=k[0],date=k[1],ticker=k[2],reference=a[k],reproduced=b[k]) for k in sorted(set(a)|set(b)) if a[k][0]!=b[k][0] or abs(a[k][1]-b[k][1])>.01]
+          summary=[dict(key=k,reference_ret=ref[k]['ret'],reproduced_ret=v['ret'],reference_equity=ref[k]['final_equity'],reproduced_equity=v['final_equity'],delta=v['final_equity']-ref[k]['final_equity'],reference_mdd=ref[k]['dd'],reproduced_mdd=v['dd']) for k,v in got.items()]
+          report=dict(summary=summary,buy_differences=diff,observable_parity=not diff and all(abs(r['delta'])<.01 and abs(r['reference_mdd']-r['reproduced_mdd'])<1e-8 for r in summary))
+          pathlib.Path('audit/reference-comparison.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(dict(summary=summary,buy_difference_count=len(diff),first_difference=diff[:1]),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v15-reference-audit
+          path: |
+            audit/
+            annual_reset.json
+            preopen_orders.csv
+            cycle_comparison.csv
+            lot_allocation_audit.csv
+          retention-days: 30
