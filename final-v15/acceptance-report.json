@@ -1,0 +1,109 @@
+{
+  "status": "accepted_research_parity",
+  "source_commit": "65f6898b12ba4713150c2b851143d275fff4ffa7",
+  "daily_rows": 3844,
+  "grouped_trade_rows": 2952,
+  "max_abs_account_error": 2.86102294921875e-06,
+  "max_abs_mdd_fraction_error": 5.684341886080802e-16,
+  "periods": [
+    {
+      "period": "2019",
+      "days": 242,
+      "js_equity": 13975309.623248218,
+      "python_equity": 13975309.623248223,
+      "return_pct": 132.92182705413697,
+      "mdd_pct": -26.66497486206173,
+      "python_mdd_pct": -26.66497486206174,
+      "orders": 183,
+      "skipped": 0
+    },
+    {
+      "period": "2020",
+      "days": 245,
+      "js_equity": 6593482.588306442,
+      "python_equity": 6593482.588306439,
+      "return_pct": 9.891376471774027,
+      "mdd_pct": -26.05695721757989,
+      "python_mdd_pct": -26.056957217579935,
+      "orders": 210,
+      "skipped": 0
+    },
+    {
+      "period": "2021",
+      "days": 244,
+      "js_equity": 11929430.830125209,
+      "python_equity": 11929430.830125209,
+      "return_pct": 98.82384716875347,
+      "mdd_pct": -38.53683920846631,
+      "python_mdd_pct": -38.5368392084663,
+      "orders": 186,
+      "skipped": 0
+    },
+    {
+      "period": "2022",
+      "days": 246,
+      "js_equity": 4383506.153325288,
+      "python_equity": 4383506.153325285,
+      "return_pct": -26.94156411124521,
+      "mdd_pct": -27.206772133230583,
+      "python_mdd_pct": -27.206772133230604,
+      "orders": 227,
+      "skipped": 0
+    },
+    {
+      "period": "2023",
+      "days": 239,
+      "js_equity": 16280889.533286307,
+      "python_equity": 16280889.533286305,
+      "return_pct": 171.34815888810513,
+      "mdd_pct": -18.12626260763006,
+      "python_mdd_pct": -18.12626260763006,
+      "orders": 159,
+      "skipped": 0
+    },
+    {
+      "period": "2024",
+      "days": 242,
+      "js_equity": 10572846.155704105,
+      "python_equity": 10572846.155704103,
+      "return_pct": 76.21410259506843,
+      "mdd_pct": -35.35819200898038,
+      "python_mdd_pct": -35.3581920089804,
+      "orders": 183,
+      "skipped": 0
+    },
+    {
+      "period": "2025",
+      "days": 243,
+      "js_equity": 31289334.70306219,
+      "python_equity": 31289334.70306219,
+      "return_pct": 421.4889117177032,
+      "mdd_pct": -27.6138895574232,
+      "python_mdd_pct": -27.61388955742323,
+      "orders": 172,
+      "skipped": 0
+    },
+    {
+      "period": "2026",
+      "days": 221,
+      "js_equity": 19420470.701208353,
+      "python_equity": 19420470.701208357,
+      "return_pct": 223.6745116868059,
+      "mdd_pct": -27.27922913853975,
+      "python_mdd_pct": -27.279229138539762,
+      "orders": 154,
+      "skipped": 0
+    },
+    {
+      "period": "continuous",
+      "days": 1922,
+      "js_equity": 2894992190.117703,
+      "python_equity": 2894992190.117705,
+      "return_pct": 48149.86983529505,
+      "mdd_pct": -42.7269983956991,
+      "python_mdd_pct": -42.726998395699155,
+      "orders": 1478,
+      "skipped": 0
+    }
+  ]
+}
