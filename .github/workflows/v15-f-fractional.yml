@@ -1,0 +1,101 @@
+name: V1.5-F isolated fractional dividend regression
+on:
+  push:
+    branches: [dev/v1.5]
+    paths: ['variants/v15-f/**', '.github/workflows/v15-f-fractional.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      EXACT_CASH: '1'
+      RANK_NORMALIZED: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Verify frozen source bytes
+        run: |
+          cd js-v15
+          python - <<'PY'
+          import json,hashlib,pathlib
+          for n,expected in json.load(open('frozen-manifest.json'))['source_git_blobs'].items():
+           b=pathlib.Path(n).read_bytes()
+           got=hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+           assert got==expected,(n,got,expected)
+           print('SOURCE_OK',n,got)
+          PY
+      - name: Fetch exact archived ZIPs (read only)
+        run: |
+          cd js-v15
+          mkdir -p inputs
+          for id in 16254129560 16255781803 16258609086 16259202534 16259975937 16260380003; do
+            gh api "repos/Morris199786/tw-market-monitor/actions/artifacts/$id/zip" > "inputs/github-actions-artifact-$id.zip"
+          done
+          gh api "repos/Morris199786/tw-market-sandbox/actions/artifacts/16714229855/zip" > python-baseline.zip
+          python - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          m=json.load(open('frozen-manifest.json'))
+          files={pathlib.Path('inputs/github-actions-artifact-'+k+'.zip'):v for k,v in m['input_zip_sha256'].items()}
+          files[pathlib.Path('python-baseline.zip')]=m['python_baseline']['sha256']
+          for p,expected in files.items():
+           got=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+           assert got==expected,(str(p),got,expected)
+           with zipfile.ZipFile(p) as z:assert z.testzip() is None
+           print('INPUT_OK',p,got)
+          PY
+      - name: Install pinned numerical dependencies
+        run: pip install numpy==2.3.5 scipy==1.17.0 orjson==3.11.9
+      - name: Apply isolated dividend changes before rebuilding signals
+        run: |
+          cp variants/v15-e/prepare.py js-v15/prepare.py
+          cp variants/v15-d/replay-v15.mjs js-v15/replay-v15.mjs
+      - name: Rebuild dividend-aware signals
+        working-directory: js-v15
+        run: python prepare.py inputs
+      - name: Apply cumulative role and precision variant to runner copy
+        run: |
+          cp variants/v15-f/engine.mjs js-v15/baseline/engine.mjs
+          cp variants/v15-f/compare.py js-v15/dual_engine_compare.py
+      - name: Replay all nine role-only JS periods
+        working-directory: js-v15
+        run: |
+          for period in continuous 2019 2020 2021 2022 2023 2024 2025 2026; do
+            node replay-v15.mjs "$period" > "run-$period.log" 2>&1
+            tail -n 20 "run-$period.log"
+          done
+      - name: Run original regression fixtures
+        working-directory: js-v15
+        run: node --test baseline/engine.test.mjs regression.test.mjs
+      - name: Compare original D500 records
+        working-directory: js-v15
+        run: python audit.py
+      - name: Compare daily Python reference and frozen JS reproduction
+        working-directory: js-v15
+        run: python dual_engine_compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v15-f-fractional-regression
+          retention-days: 90
+          path: |
+            js-v15/frozen-manifest.json
+            js-v15/results-rank-*.json
+            js-v15/run-*.log
+            js-v15/ranking-audit.json
+            js-v15/audit-report.json
+            js-v15/*.csv
+            js-v15/dual-engine-summary.json
