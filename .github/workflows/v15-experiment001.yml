@@ -1,0 +1,65 @@
+name: VC-P2 experiment001 KDJ J above 50 holding B
+on:
+  push:
+    branches: [dev/v1.5]
+    paths: ['experiments/v15/experiment001/**', '.github/workflows/v15-experiment001.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'Morris199786/tw-market-sandbox' && github.ref == 'refs/heads/dev/v1.5'
+    runs-on: ubuntu-24.04
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      EXACT_CASH: '1'
+      RANK_NORMALIZED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python final-v15/verify.py
+      - run: pip install numpy==2.3.5 scipy==1.17.0 orjson==3.11.9
+      - name: Prepare isolated engine
+        run: |
+          cp -a final-v15/js work-experiment001
+          cp experiments/v15/experiment001/engine.mjs work-experiment001/baseline/engine.mjs
+          cp experiments/v15/experiment001/replay.mjs work-experiment001/replay-v15.mjs
+          cp experiments/v15/experiment001/test.mjs work-experiment001/test.mjs
+          cp experiments/v15/experiment001/prepare.py work-experiment001/prepare.py
+          cp experiments/v15/experiment001/kdj.py work-experiment001/kdj.py
+          python work-experiment001/kdj.py
+          node work-experiment001/test.mjs
+          python work-experiment001/prepare.py final-v15/inputs
+      - name: Verify disabled rule nine periods byte for byte before enabling
+        run: |
+          for period in continuous 2019 2020 2021 2022 2023 2024 2025 2026; do
+            RULES=experiments/v15/experiment001/off.json RUN_LABEL="off-$period" node work-experiment001/replay-v15.mjs "$period" > "work-experiment001/off-$period.log" 2>&1
+          done
+          python - <<'PY'
+          import zipfile,pathlib
+          with zipfile.ZipFile('final-v15/results/github-actions-artifact-16721270807.zip') as z:
+           for p in ['continuous']+[str(y) for y in range(2019,2027)]:
+            assert pathlib.Path(f'work-experiment001/results-off-{p}.json').read_bytes()==z.read(f'results-rank-{p}.json'),p
+          print('NINE_DISABLED_BYTE_IDENTICAL')
+          PY
+      - name: Run nine enabled experiments
+        run: |
+          for period in continuous 2019 2020 2021 2022 2023 2024 2025 2026; do
+            RULES=experiments/v15/experiment001/on.json RUN_LABEL="on-$period" node work-experiment001/replay-v15.mjs "$period" > "work-experiment001/on-$period.log" 2>&1
+          done
+          python experiments/v15/experiment001/report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vc-p2-experiment001
+          path: |
+            work-experiment001/results-*.json
+            work-experiment001/*.log
+            work-experiment001/experiment001-comparison.json
